@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: neonlabs/neon:latest
+    restart: always
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=python_ai_app
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://user:password@postgres:5432/python_ai_app?sslmode=require
+      - OPENAI_API_KEY=sk-...
+      - APP_NAME=Python AI/RAG API
+      - APP_VERSION=1.0.0
+      - DEBUG=True
+    depends_on:
+      - postgres
+    volumes:
+      - ./api:/app/api
+      - ./src:/app/src
+
+volumes:
+  postgres_data:
